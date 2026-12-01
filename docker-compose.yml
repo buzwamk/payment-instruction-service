@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: sanlam-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sanlam_payment_db
+      POSTGRES_USER: sanlam_user
+      POSTGRES_PASSWORD: sanlam_dev_password
+    ports:
+      # Host port 5433: 5432 is used by zensmart-postgres
+      - "5433:5432"
+    volumes:
+      - sanlam_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sanlam_user -d sanlam_payment_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: sanlam-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: sanlam_user
+      RABBITMQ_DEFAULT_PASS: sanlam_rabbit_password
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - sanlam_rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  sanlam_postgres_data:
+  sanlam_rabbitmq_data:
